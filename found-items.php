@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__.'/../includes/config.php';require_login();$pageTitle='My found items';require_once __DIR__.'/../includes/header.php';
+$uid=(int)$_SESSION['user_id'];$stmt=$pdo->prepare("SELECT i.*,c.name category FROM items i JOIN categories c ON c.id=i.category_id WHERE i.user_id=? AND i.report_type='found' ORDER BY i.created_at DESC");$stmt->execute([$uid]);$items=$stmt->fetchAll();
+?>
+<main class="dashboard-layout"><?php $active='found';include __DIR__.'/../includes/sidebar.php';?><section class="dashboard-main"><div style="display:flex;justify-content:space-between;align-items:center"><h1>My Found Items</h1><a class="btn btn-primary" href="<?=e(SITE_URL)?>/report-found.php">New report</a></div><div class="table-card" style="margin-top:24px"><table class="data-table"><thead><tr><th>Report</th><th>Item</th><th>Category</th><th>Current location</th><th>Status</th></tr></thead><tbody><?php foreach($items as $item):?><tr><td><?=e($item['report_id'])?></td><td><?=e($item['name'])?></td><td><?=e($item['category'])?></td><td><?=e($item['current_location'])?></td><td><span class="status"><?=e($item['status'])?></span></td></tr><?php endforeach;if(!$items):?><tr><td colspan="5" class="empty-state">You have no found reports.</td></tr><?php endif;?></tbody></table></div></section></main>
+<?php require_once __DIR__.'/../includes/footer.php'; ?>

@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__.'/../includes/config.php';require_login();$pageTitle='Returned items';require_once __DIR__.'/../includes/header.php';
+$uid=(int)$_SESSION['user_id'];$stmt=$pdo->prepare("SELECT r.*,i.name,i.report_id,claimer.full_name returned_to_name,finder.full_name returned_by_name FROM return_records r JOIN items i ON i.id=r.item_id JOIN users claimer ON claimer.id=r.returned_to JOIN users finder ON finder.id=r.returned_by WHERE r.returned_to=? OR r.returned_by=? ORDER BY r.return_date DESC");$stmt->execute([$uid,$uid]);$records=$stmt->fetchAll();
+?>
+<main class="dashboard-layout"><?php $active='returned';include __DIR__.'/../includes/sidebar.php';?><section class="dashboard-main"><h1>Returned Items</h1><div class="table-card" style="margin-top:24px"><table class="data-table"><thead><tr><th>Item</th><th>Returned from</th><th>Returned to</th><th>Date</th></tr></thead><tbody><?php foreach($records as $r):?><tr><td><?=e($r['name'])?></td><td><?=e($r['returned_by_name'])?></td><td><?=e($r['returned_to_name'])?></td><td><?=date('M j, Y',strtotime($r['return_date']))?></td></tr><?php endforeach;if(!$records):?><tr><td colspan="4" class="empty-state">No completed returns.</td></tr><?php endif;?></tbody></table></div></section></main>
+<?php require_once __DIR__.'/../includes/footer.php'; ?>

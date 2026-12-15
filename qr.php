@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__.'/../includes/config.php';require_admin();$pageTitle='QR code';require_once __DIR__.'/../includes/header.php';
+$qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=420x420&data='.rawurlencode(SITE_URL.'/index.php');
+?>
+<main class="dashboard-layout"><aside class="dashboard-sidebar"><a class="brand" href="<?=e(SITE_URL)?>/index.php"><span class="brand-mark"><span></span></span><span>FIND IT</span></a><nav class="sidebar-nav"><a href="<?=e(SITE_URL)?>/admin/index.php">Overview</a><a href="<?=e(SITE_URL)?>/admin/reports.php">All Reports</a><a href="<?=e(SITE_URL)?>/admin/claims.php">Claim Activity</a><a href="<?=e(SITE_URL)?>/admin/analytics.php">Analytics</a><a href="<?=e(SITE_URL)?>/admin/manage.php">Manage Data</a><a class="active" href="<?=e(SITE_URL)?>/admin/qr.php">QR Code</a></nav></aside><section class="dashboard-main"><h1>Campus QR Code</h1><div class="form-card" style="max-width:520px;text-align:center;margin-top:24px"><img src="<?=e($qrUrl)?>" alt="QR code for FIND IT homepage" style="width:420px;max-width:100%;margin:auto"><p style="word-break:break-all;color:var(--secondary)"><?=e(SITE_URL.'/index.php')?></p><a class="btn btn-primary" href="<?=e($qrUrl)?>" download="find-it-qr.png" target="_blank">Download QR</a></div></section></main>
+<?php require_once __DIR__.'/../includes/footer.php'; ?>

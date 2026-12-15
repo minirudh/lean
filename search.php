@@ -1,0 +1,17 @@
+<?php
+$pageTitle='Search items';require_once __DIR__.'/includes/header.php';
+$q=trim($_GET['q']??'');$category=trim($_GET['category']??'');$colour=trim($_GET['colour']??'');$location=trim($_GET['location']??'');$availability=trim($_GET['availability']??'');
+$sql="SELECT i.*,c.name category,l.name location_name FROM items i JOIN categories c ON c.id=i.category_id LEFT JOIN locations l ON l.id=i.location_id WHERE i.report_type='found'";
+$params=[];$where=[];
+if($q!==''){$where[]='(i.name LIKE ? OR i.public_description LIKE ?)';$params[]='%'.$q.'%';$params[]='%'.$q.'%';}
+if($category!==''&&$category!=='0'){$where[]='c.name=?';$params[]=$category;}
+if($colour!==''){$where[]='i.colour LIKE ?';$params[]='%'.$colour.'%';}
+if($location!==''){$where[]='l.name=?';$params[]=$location;}
+if($availability==='available'){$where[]="i.status!='Returned' AND i.status!='Unavailable'";}
+if($where)$sql.=' AND '.implode(' AND ', $where);
+$sql.=' ORDER BY i.created_at DESC';
+$items=$pdo?$pdo->prepare($sql):null;if($items){$items->execute($params);$items=$items->fetchAll();}else{$items=[];}
+$categories=$pdo?$pdo->query('SELECT name FROM categories ORDER BY name')->fetchAll():[];$locations=$pdo?$pdo->query('SELECT name FROM locations ORDER BY name')->fetchAll():[];
+?>
+<main class="section"><div class="container"><div class="section-head"><div><span class="eyebrow" style="color:#817789">Find it</span><h1>Search found items</h1></div></div><form class="form-card toolbar" method="get" style="flex-wrap:wrap"><input name="q" placeholder="Search item name" value="<?=e($q)?>" style="flex:2"><select name="category"><option value="">All categories</option><?php foreach($categories as $c):?><option <?=($category==$c['name']?'selected':'')?>><?=e($c['name'])?></option><?php endforeach;?></select><input name="colour" placeholder="Colour" value="<?=e($colour)?>"><select name="location"><option value="">All locations</option><?php foreach($locations as $l):?><option <?=($location==$l['name']?'selected':'')?>><?=e($l['name'])?></option><?php endforeach;?></select><select name="availability"><option value="">Any availability</option><option value="available" <?=($availability==='available'?'selected':'')?>>Available</option></select><button class="btn btn-primary">Apply</button><a class="btn btn-outline" href="<?=e(SITE_URL)?>/search.php">Clear</a></form><p style="color:var(--secondary)"><?=count($items)?> result<?=count($items)==1?'':'s'?></p><?php if($items):?><div class="card-grid"><?php foreach($items as $item):?><article class="item-card"><div class="item-photo"><?php if($item['photo']):?><img src="<?=e(SITE_URL.'/'.ltrim($item['photo'],'/'))?>" alt="<?=e($item['name'])?>"><?php else:?><span>No photo</span><?php endif;?></div><div class="item-body"><span class="category-tag"><?=e($item['category'])?></span><h3><?=e($item['name'])?></h3><p><?=e(mb_substr($item['public_description']??'',0,100))?></p><p style="font-size:13px;color:var(--secondary)">Found at <?=e($item['location_name']??'Unknown')?><br>Current: <?=e($item['current_location']??'Not specified')?></p><div class="item-meta"><span><?=e($item['lost_or_found_date'])?></span><a class="btn btn-outline" href="<?=e(SITE_URL.'/item-details.php?id='.$item['id'])?>">View</a></div></div></article><?php endforeach;?></div><?php else:?><div class="empty-state"><h3>No items match these filters</h3><p>Try another name or clear the filters.</p></div><?php endif;?></div></main>
+<?php require_once __DIR__.'/includes/footer.php'; ?>
